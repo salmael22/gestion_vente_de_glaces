@@ -1,0 +1,470 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Tableau de Bord des Ventes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --secondary-green: #26f7f0;
+            --accent-orange: #13b92c;
+            --cancel-red: #e74c3c;
+        }
+                        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+                        
+        .filter-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+                        
+        .btn-filter {
+            margin: 0.25rem;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+                        
+        .btn-filter.active {
+            background-color: var(--primary-blue) !important;
+            color: white !important;
+            border-color: var(--primary-blue) !important;
+        }
+                        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .kg-badge {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+        
+        .quantity-display {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary-green);
+        }
+
+        .btn-cancel {
+            background-color: var(--cancel-red);
+            border-color: var(--cancel-red);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background-color: #c0392b;
+            border-color: #c0392b;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-outline-cancel {
+            color: var(--cancel-red);
+            border-color: var(--cancel-red);
+            background-color: transparent;
+        }
+
+        .btn-outline-cancel:hover {
+            background-color: var(--cancel-red);
+            border-color: var(--cancel-red);
+            color: white;
+        }
+
+        .action-buttons {
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        tr:hover .action-buttons {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <!-- Messages Django -->
+        {% if messages %}
+            <div class="row mb-3">
+                <div class="col-12">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {% if 'safe' in message.tags %}
+                                {{ message|safe }}
+                            {% else %}
+                                {{ message }}
+                            {% endif %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="text-gray-800 font-bold text-2xl">
+                        <i class="fas fa-chart-line me-3 text-blue-500"></i>
+                        Tableau de Bord des Ventes
+                    </h1>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary hover:bg-blue-600 transition-colors">
+                            <i class="fas fa-arrow-left me-2"></i>Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+                       
+        <!-- Filtres -->
+        <div class="filter-card">
+            <h5 class="mb-3 text-gray-700 font-semibold">
+                <i class="fas fa-filter me-2 text-blue-500"></i>Filtrer les ventes
+            </h5>
+                                    
+            <!-- Boutons de filtre avec URLs corrigées -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="btn-group flex-wrap" role="group">
+                        <a href="?filtre=tous" class="btn btn-outline-primary btn-filter {% if filtre_actuel == 'tous' %}active{% endif %}">
+                            <i class="fas fa-globe me-1"></i>Toutes
+                        </a>
+                        <a href="?filtre=aujourd_hui" class="btn btn-outline-primary btn-filter {% if filtre_actuel == 'aujourd_hui' %}active{% endif %}">
+                            <i class="fas fa-calendar-day me-1"></i>Aujourd'hui
+                        </a>
+                        <a href="?filtre=semaine" class="btn btn-outline-primary btn-filter {% if filtre_actuel == 'semaine' %}active{% endif %}">
+                            <i class="fas fa-calendar-week me-1"></i>7 derniers jours
+                        </a>
+                        <a href="?filtre=mois" class="btn btn-outline-primary btn-filter {% if filtre_actuel == 'mois' %}active{% endif %}">
+                            <i class="fas fa-calendar-alt me-1"></i>30 derniers jours
+                        </a>
+                        <button type="button" class="btn btn-outline-primary btn-filter {% if filtre_actuel == 'personnalise' %}active{% endif %}"
+                                 onclick="toggleCustomFilter()">
+                            <i class="fas fa-calendar-plus me-1"></i>Personnalisé
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filtre personnalisé avec validation -->
+            <div id="customFilter" class="{% if filtre_actuel != 'personnalise' %}d-none{% endif %}">
+                <form method="GET" class="row" onsubmit="return validateCustomFilter()">
+                    <input type="hidden" name="filtre" value="personnalise">
+                    <div class="col-md-4">
+                        <label class="form-label text-gray-600">Date de début</label>
+                        <input type="date" class="form-control border-gray-300 focus:border-blue-500" 
+                               name="date_debut" value="{{ date_debut }}" required id="dateDebut">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-gray-600">Date de fin</label>
+                        <input type="date" class="form-control border-gray-300 focus:border-blue-500" 
+                               name="date_fin" value="{{ date_fin }}" required id="dateFin">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary hover:bg-blue-600 transition-colors">
+                            <i class="fas fa-search me-1"></i>Filtrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card hover:shadow-lg transition-shadow">
+                    <h6 class="text-muted mb-2">Total Ventes</h6>
+                    <h3 class="text-primary mb-0">{{ total_ventes }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card hover:shadow-lg transition-shadow" style="border-left-color: var(--secondary-green)">
+                    <h6 class="text-muted mb-2">Quantité Totale</h6>
+                    <h3 class="quantity-display mb-0" id="totalQuantityDisplay">
+                        <span class="quantity-value" data-original-grams="{{ total_quantite|floatformat:2 }}">{{ total_quantite|floatformat:2 }}g</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card hover:shadow-lg transition-shadow" style="border-left-color: var(--accent-orange)">
+                    <h6 class="text-muted mb-2">Revenu Total</h6>
+                    <h3 style="color: var(--accent-orange)" class="mb-0">{{ total_revenu|floatformat:2 }} DHS</h3>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Tableau des ventes -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1 text-gray-800">
+                            <i class="fas fa-list me-2 text-blue-500"></i>
+                            Détails des Ventes ({{ total_ventes }} résultats)
+                        </h5>
+                        <small class="text-muted">
+                            Filtre actuel: 
+                            {% if filtre_actuel == 'tous' %}Toutes les ventes
+                            {% elif filtre_actuel == 'aujourd_hui' %}Aujourd'hui
+                            {% elif filtre_actuel == 'semaine' %}7 derniers jours
+                            {% elif filtre_actuel == 'mois' %}30 derniers jours
+                            {% elif filtre_actuel == 'personnalise' %}Du {{ date_debut }} au {{ date_fin }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleUnit()" id="unitToggle">
+                            <i class="fas fa-exchange-alt me-1"></i>
+                            <span id="unitToggleText">Afficher en kg</span>
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" onclick="exportData()">
+                            <i class="fas fa-download me-1"></i>Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-primary">
+                            <tr>
+                                <th class="px-4 py-3">ID</th>
+                                <th class="px-4 py-3">Demandeur</th>
+                                <th class="px-4 py-3">CIN</th>
+                                <th class="px-4 py-3">
+                                    Quantité 
+                                    <span class="unit-indicator text-muted">(g)</span>
+                                </th>
+                                <th class="px-4 py-3">Prix Total</th>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if ventes %}
+                                {% for vente in ventes %}
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <span class="badge bg-primary rounded-pill">#{{ vente.pk }}</span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="w-8 h-8 bg-blue-100 rounded-full d-flex align-items-center justify-content-center me-2">
+                                                    <i class="fas fa-user text-blue-600 text-sm"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-900">{{ vente.demandeur.nom }} {{ vente.demandeur.prenom }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <code class="bg-gray-100 px-2 py-1 rounded text-sm">{{ vente.demandeur.cin }}</code>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="kg-badge quantity-cell" data-grams="{{ vente.quantite_grammes }}">
+                                                <i class="fas fa-weight me-1"></i>
+                                                <span class="quantity-text">{{ vente.quantite_grammes|floatformat:2 }}g</span>
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-coins text-yellow-500 me-2"></i>
+                                                <strong class="text-success">{{ vente.prix_total_paye|floatformat:2 }} DHS</strong>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="text-sm">
+                                                <div class="text-gray-900">{{ vente.date_vente|date:"d/m/Y H:i" }}</div>
+                                                <div class="text-gray-500">{{ vente.date_vente|timesince }} ago</div>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="d-flex gap-1 action-buttons">
+                                                <a href="{% url 'annuler_vente' vente.pk %}"
+                                                   class="btn btn-sm btn-outline-cancel hover:bg-red-50 transition-all duration-300"
+                                                   onclick="return confirm('⚠️ Confirmer l\'annulation de cette vente ?\n\nClient: {{ vente.demandeur.nom }} {{ vente.demandeur.prenom }}\nQuantité: {{ vente.quantite_grammes|floatformat:2 }}g\nMontant: {{ vente.prix_total_paye|floatformat:2 }} DHS\n\n❌ Cette action est irréversible !');"
+                                                   title="Annuler cette vente"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top">
+                                                    <i class="fas fa-ban me-1"></i>
+                                                    <span class="d-none d-md-inline">Annuler</span>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <div class="mb-3">
+                                                <i class="fas fa-inbox fa-3x text-gray-300"></i>
+                                            </div>
+                                            <h5 class="text-gray-600">Aucune vente trouvée</h5>
+                                            <p class="text-gray-500">Aucune vente ne correspond aux critères sélectionnés.</p>
+                                            <small class="text-gray-400">Essayez de changer le filtre ou créez des données de test.</small>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUnit = 'g';
+        let originalTotalGrams = 0;
+        
+        function gramsToKg(grams) {
+            return (parseFloat(grams) / 1000).toFixed(3);
+        }
+        
+        function toggleUnit() {
+            const quantityCells = document.querySelectorAll('.quantity-cell');
+            const unitIndicators = document.querySelectorAll('.unit-indicator');
+            const toggleButton = document.getElementById('unitToggleText');
+            const totalQuantityDisplay = document.getElementById('totalQuantityDisplay').querySelector('.quantity-value');
+            
+            if (currentUnit === 'g') {
+                currentUnit = 'kg';
+                toggleButton.textContent = 'Afficher en g';
+                
+                unitIndicators.forEach(indicator => {
+                    indicator.textContent = '(kg)';
+                });
+                
+                quantityCells.forEach(cell => {
+                    const grams = parseFloat(cell.getAttribute('data-grams'));
+                    const quantityText = cell.querySelector('.quantity-text');
+                    quantityText.innerHTML = `${gramsToKg(grams)} kg`;
+                });
+                
+                const totalInKg = gramsToKg(originalTotalGrams);
+                totalQuantityDisplay.textContent = totalInKg + ' kg';
+                
+            } else {
+                currentUnit = 'g';
+                toggleButton.textContent = 'Afficher en kg';
+                
+                unitIndicators.forEach(indicator => {
+                    indicator.textContent = '(g)';
+                });
+                
+                quantityCells.forEach(cell => {
+                    const grams = parseFloat(cell.getAttribute('data-grams'));
+                    const quantityText = cell.querySelector('.quantity-text');
+                    quantityText.innerHTML = `${grams.toFixed(2)} g`;
+                });
+                
+                totalQuantityDisplay.textContent = originalTotalGrams.toFixed(2) + ' g';
+            }
+        }
+        
+        function toggleCustomFilter() {
+            const customFilter = document.getElementById('customFilter');
+            customFilter.classList.toggle('d-none');
+            
+            document.querySelectorAll('.btn-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Focus sur le premier champ de date
+            if (!customFilter.classList.contains('d-none')) {
+                setTimeout(() => {
+                    document.getElementById('dateDebut').focus();
+                }, 100);
+            }
+        }
+        
+        function validateCustomFilter() {
+            const dateDebut = document.getElementById('dateDebut').value;
+            const dateFin = document.getElementById('dateFin').value;
+            
+            if (!dateDebut || !dateFin) {
+                alert('Veuillez sélectionner les deux dates.');
+                return false;
+            }
+            
+            if (new Date(dateDebut) > new Date(dateFin)) {
+                alert('La date de début doit être antérieure à la date de fin.');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        function exportData() {
+            const rows = [];
+            const headers = ['ID', 'Demandeur', 'CIN', `Quantité (${currentUnit})`, 'Prix Total (DHS)', 'Date'];
+            rows.push(headers.join(','));
+            
+            document.querySelectorAll('tbody tr').forEach(row => {
+                if (row.cells.length > 1) {
+                    const cells = Array.from(row.cells).slice(0, 6);
+                    const rowData = cells.map(cell => {
+                        let text = cell.textContent.trim();
+                        text = text.replace(/\s+/g, ' ').replace(/"/g, '""');
+                        return `"${text}"`;
+                    });
+                    rows.push(rowData.join(','));
+                }
+            });
+            
+            const csvContent = rows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `ventes_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const totalQuantityElement = document.getElementById('totalQuantityDisplay').querySelector('.quantity-value');
+            originalTotalGrams = parseFloat(totalQuantityElement.getAttribute('data-original-grams')) || 0;
+            
+            // Initialiser les tooltips Bootstrap
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+            
+            // Définir la date max pour les filtres personnalisés (aujourd'hui)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateDebut').setAttribute('max', today);
+            document.getElementById('dateFin').setAttribute('max', today);
+        });
+    </script>
+</body>
+</html>

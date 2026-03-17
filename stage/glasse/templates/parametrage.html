@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramétrage - Gestion des Entités</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div id="app" class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-blue-600 flex items-center gap-3">
+                        <i class="fas fa-cogs"></i>
+                        Paramétrage des Entités
+                    </h1>
+                    <p class="text-slate-600 mt-2">Gérez vos codes entités, villes et prix unitaires</p>
+                </div>
+                <div class="flex gap-3">
+                   <a href="{% url 'dashboard' %}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+                   ⬅ Retour
+                     </a>
+
+                    <button onclick="exporterDonnees()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                        <i class="fas fa-download mr-2"></i>Exporter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message d'alerte -->
+        <div id="message-container" class="hidden mb-6"></div>
+
+        <div class="grid lg:grid-cols-4 gap-6">
+            <!-- Formulaire -->
+            <div class="lg:col-span-1">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+                    <h2 id="formTitle" class="text-xl font-semibold text-blue-600 mb-6 flex items-center gap-2">
+                        <i id="formIcon" class="fas fa-plus-circle"></i>
+                        <span id="formTitleText">Ajouter une Entité</span>
+                    </h2>
+
+                    <form id="entityForm" class="space-y-4">
+                        <input type="hidden" id="entityId" name="entityId" value="">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-hashtag text-blue-500 mr-1"></i>Code Entité
+                            </label>
+                            <input type="text" id="codeEntite" name="codeEntite" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: ENT001" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-building text-blue-500 mr-1"></i>Nom Entité
+                            </label>
+                            <input type="text" id="entite" name="entite"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: Société ABC" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i>Ville
+                            </label>
+                            <input type="text" id="ville" name="ville"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: Paris" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-euro-sign text-blue-500 mr-1"></i>Prix Unitaire (€)
+                            </label>
+                            <input type="number" id="prixUnitaire" name="prixUnitaire" step="0.01" min="0"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: 150.00" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                            <i id="submitIcon" class="fas fa-plus mr-2"></i>
+                            <span id="submitText">Ajouter l'Entité</span>
+                        </button>
+
+                        <button type="button" id="cancelBtn" onclick="annulerModification()" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition-colors font-semibold mt-2 hidden">
+                            <i class="fas fa-times mr-2"></i>Annuler
+                        </button>
+                    </form>
+
+                    <!-- Statistiques -->
+                    <div class="mt-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-4 text-white">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold" id="totalEntities">0</div>
+                                <div class="text-sm opacity-90">Entités</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold" id="totalValue">0€</div>
+                                <div class="text-sm opacity-90">Valeur totale</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des entités -->
+            <div class="lg:col-span-3">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                        <h2 class="text-xl font-semibold text-blue-600">
+                            <i class="fas fa-list mr-2"></i>Liste des Entités
+                        </h2>
+                        
+                        <div class="relative w-full md:w-80">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="searchInput" placeholder="Rechercher..."
+                                   class="w-full pl-10 pr-4 py-2 border-2 border-gray-200 rounded-full focus:border-blue-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loading" class="hidden text-center py-8">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                        <p class="mt-2 text-slate-600">Chargement...</p>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="emptyState" class="text-center py-12">
+                        <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-600 mb-2">Aucune entité trouvée</h3>
+                        <p class="text-gray-500">Utilisez le formulaire pour ajouter votre première entité</p>
+                    </div>
+
+                    <!-- Conteneur des entités -->
+                    <div id="entitiesContainer" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Les entités seront ajoutées ici -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let entities = [];
+        let loading = false;
+        let isEditing = false;
+        let editingEntityId = null;
+
+        // Fonction pour obtenir le token CSRF
+        function getCsrfToken() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'csrftoken') {
+                    return value;
+                }
+            }
+            return '';
+        }
+
+        // Fonction pour afficher/masquer le loading
+        function setLoading(isLoading) {
+            loading = isLoading;
+            const loadingEl = document.getElementById('loading');
+            if (isLoading) {
+                loadingEl.classList.remove('hidden');
+            } else {
+                loadingEl.classList.add('hidden');
+            }
+        }
+
+        // Fonction pour afficher un message
+        function showMessage(message, type = 'success') {
+            const container = document.getElementById('message-container');
+            const bgColor = type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+            
+            container.innerHTML = `
+                <div class="border-l-4 p-4 ${bgColor} rounded-lg">
+                    <div class="flex items-center">
+                        <i class="fas ${icon} mr-2"></i>
+                        <p>${message}</p>
+                    </div>
+                </div>
+            `;
+            container.classList.remove('hidden');
+            
+            setTimeout(() => {
+                container.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Charger les entités depuis l'API
+        async function chargerEntites() {
+            try {
+                setLoading(true);
+                const response = await fetch('/api/entites/rechercher/', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        entities = data.entites || [];
+                        renderEntities();
+                        updateStats();
+                    }
+                } else {
+                    showMessage('Erreur lors du chargement des entités', 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('Erreur de connexion au serveur', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Ajouter une entité
+        async function ajouterEntite(formData) {
+            try {
+                setLoading(true);
+                const response = await fetch('/api/entites/ajouter/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    document.getElementById('entityForm').reset();
+                    clearErrors();
+                    await chargerEntites();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('Erreur lors de l\'ajout de l\'entité', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Modifier une entité
+        async function modifierEntiteAPI(formData) {
+            try {
+                setLoading(true);
+                const response = await fetch(`/api/entites/modifier/${editingEntityId}/`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    annulerModification();
+                    await chargerEntites();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('Erreur lors de la modification de l\'entité', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Préparer la modification d'une entité
+        function modifierEntite(id) {
+            const entity = entities.find(e => e.id === id);
+            if (!entity) return;
+
+            // Remplir le formulaire avec les données de l'entité
+            document.getElementById('entityId').value = entity.id;
+            document.getElementById('codeEntite').value = entity.code_entite;
+            document.getElementById('entite').value = entity.nom_entite;
+            document.getElementById('ville').value = entity.ville;
+            document.getElementById('prixUnitaire').value = entity.prix_unitaire;
+
+            // Changer l'interface en mode modification
+            isEditing = true;
+            editingEntityId = id;
+
+            // Modifier les textes et icônes
+            document.getElementById('formTitleText').textContent = 'Modifier l\'Entité';
+            document.getElementById('formIcon').className = 'fas fa-edit';
+            document.getElementById('submitText').textContent = 'Modifier l\'Entité';
+            document.getElementById('submitIcon').className = 'fas fa-save mr-2';
+            document.getElementById('submitBtn').className = 'w-full bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition-colors font-semibold';
+            document.getElementById('cancelBtn').classList.remove('hidden');
+
+            // Faire défiler vers le formulaire
+            document.getElementById('formTitle').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Annuler la modification
+        function annulerModification() {
+            // Réinitialiser le formulaire
+            document.getElementById('entityForm').reset();
+            document.getElementById('entityId').value = '';
+            clearErrors();
+
+            // Remettre l'interface en mode ajout
+            isEditing = false;
+            editingEntityId = null;
+
+            // Remettre les textes et icônes d'origine
+            document.getElementById('formTitleText').textContent = 'Ajouter une Entité';
+            document.getElementById('formIcon').className = 'fas fa-plus-circle';
+            document.getElementById('submitText').textContent = 'Ajouter l\'Entité';
+            document.getElementById('submitIcon').className = 'fas fa-plus mr-2';
+            document.getElementById('submitBtn').className = 'w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold';
+            document.getElementById('cancelBtn').classList.add('hidden');
+        }
+
+        // Supprimer une entité
+        async function supprimerEntite(id, nom) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer "${nom}" ?`)) {
+                return;
+            }
+
+            try {
+                setLoading(true);
+                const response = await fetch(`/api/entites/supprimer/${id}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    // Si on était en train de modifier cette entité, annuler la modification
+                    if (editingEntityId === id) {
+                        annulerModification();
+                    }
+                    await chargerEntites();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('Erreur lors de la suppression', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Rechercher des entités
+        async function rechercherEntites(terme) {
+            try {
+                const response = await fetch(`/api/entites/rechercher/?q=${encodeURIComponent(terme)}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        entities = data.entites || [];
+                        renderEntities();
+                        updateStats();
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur de recherche:', error);
+            }
+        }
+
+        // Rendre les entités
+        function renderEntities() {
+            const container = document.getElementById('entitiesContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (entities.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            container.innerHTML = entities.map(entity => `
+                <div class="bg-white rounded-xl shadow-lg p-4 border-l-4 border-l-blue-500 hover:shadow-xl transition-shadow group ${editingEntityId === entity.id ? 'ring-2 ring-orange-400' : ''}">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-semibold">
+                            ${entity.code_entite}
+                        </span>
+                        <div class="flex gap-2">
+                            <button onclick="modifierEntite(${entity.id})" 
+                                    class="text-blue-500 hover:text-blue-700 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="supprimerEntite(${entity.id}, '${entity.nom_entite}')" 
+                                    class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <h4 class="font-semibold text-blue-600 mb-2">${entity.nom_entite}</h4>
+                    
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt text-gray-400"></i>
+                            ${entity.ville}
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full font-semibold">
+                                ${entity.prix_unitaire.toFixed(2)}€
+                            </span>
+                            <span class="text-xs text-gray-500 flex items-center gap-1">
+                                <i class="fas fa-calendar"></i>
+                                ${entity.date_creation}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats() {
+            const totalEntities = entities.length;
+            const totalValue = entities.reduce((sum, entity) => sum + entity.prix_unitaire, 0);
+
+            document.getElementById('totalEntities').textContent = totalEntities;
+            document.getElementById('totalValue').textContent = totalValue.toFixed(2) + '€';
+        }
+
+        // Exporter les données
+        function exporterDonnees() {
+            if (entities.length === 0) {
+                showMessage('Aucune donnée à exporter !', 'error');
+                return;
+            }
+            window.open('/api/entites/exporter/', '_blank');
+        }
+
+        // Validation du formulaire
+        function validateForm(form) {
+            let isValid = true;
+            const inputs = form.querySelectorAll('input[required]');
+            
+            clearErrors();
+            
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    showFieldError(input, 'Ce champ est requis');
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+
+        // Afficher une erreur de champ
+        function showFieldError(input, message) {
+            input.classList.add('border-red-500');
+            const errorEl = input.parentNode.querySelector('.error-message');
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
+        }
+
+        // Effacer les erreurs
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.add('hidden');
+                el.textContent = '';
+            });
+            document.querySelectorAll('input').forEach(input => {
+                input.classList.remove('border-red-500');
+            });
+        }
+
+        // Gestionnaire d'événements pour le formulaire
+        document.getElementById('entityForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm(this)) {
+                showMessage('Veuillez corriger les erreurs du formulaire !', 'error');
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const data = {
+                codeEntite: formData.get('codeEntite'),
+                entite: formData.get('entite'),
+                ville: formData.get('ville'),
+                prixUnitaire: formData.get('prixUnitaire')
+            };
+            
+            if (isEditing) {
+                modifierEntiteAPI(data);
+            } else {
+                ajouterEntite(data);
+            }
+        });
+
+        // Gestionnaire pour la recherche
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const terme = e.target.value.trim();
+                if (terme) {
+                    rechercherEntites(terme);
+                } else {
+                    chargerEntites();
+                }
+            }, 300);
+        });
+
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            chargerEntites();
+        });
+    </script>
+</body>
+</html>

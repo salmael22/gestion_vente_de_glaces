@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Utilisateurs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div id="app" class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-blue-600 flex items-center gap-3">
+                        <i class="fas fa-users-cog"></i>
+                        Gestion des Utilisateurs
+                    </h1>
+                    <p class="text-slate-600 mt-2">Administrez les comptes utilisateurs de votre plateforme</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="{% url 'dashboard' %}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                        ⬅ Retour
+                    </a>
+                    <button onclick="exporterUtilisateurs()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                        <i class="fas fa-download mr-2"></i>Exporter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message d'alerte -->
+        <div id="message-container" class="hidden mb-6"></div>
+
+        <div class="grid lg:grid-cols-4 gap-6">
+            <!-- Formulaire -->
+            <div class="lg:col-span-1">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+                    <h2 id="formTitle" class="text-xl font-semibold text-blue-600 mb-6 flex items-center gap-2">
+                        <i id="formIcon" class="fas fa-user-plus"></i>
+                        <span id="formTitleText">Ajouter un Utilisateur</span>
+                    </h2>
+                    
+                    <form id="userForm" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" id="userId" name="userId" value="">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user text-blue-500 mr-1"></i>Prénom
+                            </label>
+                            <input type="text" id="firstName" name="firstName"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: Jean" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user text-blue-500 mr-1"></i>Nom
+                            </label>
+                            <input type="text" id="lastName" name="lastName"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: Dupont" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-envelope text-blue-500 mr-1"></i>Identifiant
+                            </label>
+                            <input type="text" id="email" name="email"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: J.achraf123" required>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <!-- CHAMP RÔLE -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user-tag text-blue-500 mr-1"></i>Rôle
+                            </label>
+                            <select id="role" name="role"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Sélectionner un rôle</option>
+                                <option value="caissier">🏪 Caissier</option>
+                                <option value="agent">👔 Agent</option>
+                                <option value="admin">🛡️ Administrateur</option>
+                            </select>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <!-- CHAMP MOT DE PASSE MODIFIÉ -->
+                        <div id="passwordField">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-lock text-blue-500 mr-1"></i>Mot de passe
+                                <span id="passwordHint" class="text-xs text-gray-500 hidden">(Laisser vide pour conserver l'ancien)</span>
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="password" name="password"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 pr-10"
+                                       placeholder="Minimum 6 caractères" required>
+                                <button type="button" id="togglePassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                            <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" id="isActive" name="isActive" checked class="rounded text-blue-600 focus:ring-blue-500">
+                            <label for="isActive" class="text-sm font-medium text-gray-700">
+                                <i class="fas fa-toggle-on text-green-500 mr-1"></i>Compte actif
+                            </label>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                            <i id="submitIcon" class="fas fa-plus mr-2"></i>
+                            <span id="submitText">Ajouter l'Utilisateur</span>
+                        </button>
+
+                        <button type="button" id="cancelBtn" onclick="annulerModification()" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition-colors font-semibold mt-2 hidden">
+                            <i class="fas fa-times mr-2"></i>Annuler
+                        </button>
+                    </form>
+
+                    <!-- Statistiques -->
+                    <div class="mt-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-4 text-white">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold">{{ total_users|default:0 }}</div>
+                                <div class="text-sm opacity-90">Total</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold">{{ active_users|default:0 }}</div>
+                                <div class="text-sm opacity-90">Actifs</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center mt-3">
+                            <div>
+                                <div class="text-lg font-bold">{{ stats_by_role.caissier|default:0 }}</div>
+                                <div class="text-xs opacity-90">Caissiers</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-bold">{{ stats_by_role.agent|default:0 }}</div>
+                                <div class="text-xs opacity-90">Agents</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-bold">{{ stats_by_role.admin|default:0 }}</div>
+                                <div class="text-xs opacity-90">Admins</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des utilisateurs -->
+            <div class="lg:col-span-3">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                        <h2 class="text-xl font-semibold text-blue-600">
+                            <i class="fas fa-list mr-2"></i>Liste des Utilisateurs
+                        </h2>
+                        
+                        <div class="flex gap-3 w-full md:w-auto">
+                            <!-- Filtre par rôle -->
+                            <select id="roleFilter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">Tous les rôles</option>
+                                <option value="caissier">Caissiers</option>
+                                <option value="agent">Agents</option>
+                                <option value="admin">Administrateurs</option>
+                            </select>
+                            
+                            <div class="relative flex-1 md:w-80">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" id="searchInput" placeholder="Rechercher..."
+                                       class="w-full pl-10 pr-4 py-2 border-2 border-gray-200 rounded-full focus:border-blue-400 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loading" class="hidden text-center py-8">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                        <p class="mt-2 text-slate-600">Chargement...</p>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="emptyState" class="text-center py-12 {% if users %}hidden{% endif %}">
+                        <i class="fas fa-users text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-600 mb-2">Aucun utilisateur trouvé</h3>
+                        <p class="text-gray-500">Utilisez le formulaire pour ajouter votre premier utilisateur</p>
+                    </div>
+
+                    <!-- Conteneur des utilisateurs -->
+                    <div id="usersContainer" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        {% for utilisateur in users %}
+                        <div class="bg-white rounded-xl shadow-lg p-4 border-l-4 border-l-blue-500 hover:shadow-xl transition-shadow group"
+                             data-user-id="{{ utilisateur.id }}"
+                             data-user-role="{{ utilisateur.role|default:'user' }}">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                        {{ utilisateur.first_name.0 }}{{ utilisateur.last_name.0 }}
+                                    </div>
+                                    <div>
+                                        <span class="{% if utilisateur.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %} px-2 py-1 rounded-full text-xs font-semibold">
+                                            {% if utilisateur.is_active %}
+                                                <i class="fas fa-check-circle mr-1"></i>Actif
+                                            {% else %}
+                                                <i class="fas fa-times-circle mr-1"></i>Inactif
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="modifierUtilisateur('{{ utilisateur.id }}', '{{ utilisateur.first_name }}', '{{ utilisateur.last_name }}', '{{ utilisateur.email }}', '{{ utilisateur.role|default:'user' }}', {{ utilisateur.is_active|yesno:'true,false' }})"
+                                            class="text-blue-500 hover:text-blue-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="toggleUtilisateur('{{ utilisateur.id }}')"
+                                            class="text-{% if utilisateur.is_active %}orange{% else %}green{% endif %}-500 hover:text-{% if utilisateur.is_active %}orange{% else %}green{% endif %}-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            title="{% if utilisateur.is_active %}Désactiver{% else %}Activer{% endif %}">
+                                        <i class="fas fa-{% if utilisateur.is_active %}pause{% else %}play{% endif %}"></i>
+                                    </button>
+                                    {% if utilisateur.id != request.user.id %}
+                                    <button onclick="supprimerUtilisateur('{{ utilisateur.id }}', '{{ utilisateur.first_name }} {{ utilisateur.last_name }}')"
+                                            class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <h4 class="font-semibold text-blue-600 mb-2">{{ utilisateur.first_name }} {{ utilisateur.last_name }}</h4>
+                            
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-envelope text-gray-400"></i>
+                                    <span class="truncate">{{ utilisateur.email }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <!-- Affichage du rôle -->
+                                    {% if utilisateur.role == 'caissier' %}
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-cash-register mr-1"></i>Caissier
+                                        </span>
+                                    {% elif utilisateur.role == 'agent' %}
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-user-tie mr-1"></i>Agent
+                                        </span>
+                                    {% elif utilisateur.role == 'admin' %}
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-user-shield mr-1"></i>Admin
+                                        </span>
+                                    {% elif utilisateur.is_superuser %}
+                                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-crown mr-1"></i>Super Admin
+                                        </span>
+                                    {% elif utilisateur.is_staff %}
+                                        <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-user-shield mr-1"></i>Staff
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-user mr-1"></i>Utilisateur
+                                        </span>
+                                    {% endif %}
+                                    <span class="text-xs text-gray-500 flex items-center gap-1">
+                                        <i class="fas fa-calendar"></i>
+                                        {% if utilisateur.created_at %}
+                                            {{ utilisateur.created_at|date:"d/m/Y" }}
+                                        {% else %}
+                                            {{ utilisateur.date_joined|date:"d/m/Y" }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                {% if utilisateur.last_login %}
+                                <div class="text-xs text-gray-500 flex items-center gap-1">
+                                    <i class="fas fa-clock"></i>
+                                    Dernière connexion: {{ utilisateur.last_login|date:"d/m/Y H:i" }}
+                                </div>
+                                {% else %}
+                                <div class="text-xs text-yellow-600 flex items-center gap-1">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Jamais connecté
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let users = [];
+        let loading = false;
+        let isEditing = false;
+        let editingUserId = null;
+
+        // Fonction pour obtenir le token CSRF
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // Fonction pour afficher/masquer le mot de passe
+        document.addEventListener('DOMContentLoaded', function() {
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                if (type === 'text') {
+                    eyeIcon.className = 'fas fa-eye-slash';
+                } else {
+                    eyeIcon.className = 'fas fa-eye';
+                }
+            });
+        });
+
+        // Fonction pour afficher/masquer le loading
+        function setLoading(isLoading) {
+            loading = isLoading;
+            const loadingEl = document.getElementById('loading');
+            if (isLoading) {
+                loadingEl.classList.remove('hidden');
+            } else {
+                loadingEl.classList.add('hidden');
+            }
+        }
+
+        // Fonction pour afficher un message avec SweetAlert2
+        function showMessage(message, type = 'success') {
+            if (type === 'success') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Succès!',
+                    text: message,
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur!',
+                    text: message
+                });
+            }
+        }
+
+        // Ajouter un utilisateur
+        async function ajouterUtilisateur(formData) {
+            try {
+                setLoading(true);
+                const response = await fetch('/api/utilisateurs/ajouter/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    document.getElementById('userForm').reset();
+                    clearErrors();
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('Erreur lors de l\'ajout de l\'utilisateur', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Modifier un utilisateur
+        async function modifierUtilisateurAPI(formData, userId) {
+            try {
+                setLoading(true);
+                const response = await fetch(`/api/utilisateurs/${userId}/modifier/`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('Erreur lors de la modification de l\'utilisateur', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Supprimer un utilisateur
+        async function supprimerUtilisateur(id, nom) {
+            const result = await Swal.fire({
+                title: 'Êtes-vous sûr?',
+                text: `Voulez-vous vraiment supprimer "${nom}"? Cette action est irréversible!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Oui, supprimer!',
+                cancelButtonText: 'Annuler'
+            });
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/api/utilisateurs/${id}/supprimer/`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        // Animation de suppression
+                        const userCard = document.querySelector(`[data-user-id="${id}"]`);
+                        if (userCard) {
+                            userCard.style.transform = 'scale(0)';
+                            userCard.style.opacity = '0';
+                            setTimeout(() => {
+                                userCard.remove();
+                            }, 300);
+                        }
+                        
+                        showMessage(data.message, 'success');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showMessage(data.message, 'error');
+                    }
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showMessage('Erreur lors de la suppression', 'error');
+                }
+            }
+        }
+
+        // Toggle utilisateur (activer/désactiver)
+        async function toggleUtilisateur(id) {
+            const result = await Swal.fire({
+                title: 'Changer le statut?',
+                text: 'Voulez-vous activer/désactiver cet utilisateur?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Oui, changer!',
+                cancelButtonText: 'Annuler'
+            });
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/api/utilisateurs/${id}/toggle/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        showMessage(data.message, 'success');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showMessage(data.message, 'error');
+                    }
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showMessage('Erreur lors du changement de statut', 'error');
+                }
+            }
+        }
+
+        // Préparer la modification d'un utilisateur - MODIFIÉ
+        function modifierUtilisateur(id, firstName, lastName, email, role, isActive) {
+            document.getElementById('userId').value = id;
+            document.getElementById('firstName').value = firstName;
+            document.getElementById('lastName').value = lastName;
+            document.getElementById('email').value = email;
+            document.getElementById('role').value = role;
+            document.getElementById('isActive').checked = isActive;
+            
+            // Garder le champ mot de passe visible mais optionnel
+            document.getElementById('passwordField').style.display = 'block';
+            document.getElementById('password').required = false;
+            document.getElementById('password').value = ''; // Vider le champ
+            document.getElementById('password').placeholder = 'Laisser vide pour conserver l\'ancien mot de passe';
+            
+            // Afficher le hint
+            document.getElementById('passwordHint').classList.remove('hidden');
+            
+            isEditing = true;
+            editingUserId = id;
+            
+            document.getElementById('formTitleText').textContent = 'Modifier l\'Utilisateur';
+            document.getElementById('formIcon').className = 'fas fa-user-edit';
+            document.getElementById('submitText').textContent = 'Modifier l\'Utilisateur';
+            document.getElementById('submitIcon').className = 'fas fa-save mr-2';
+            document.getElementById('submitBtn').className = 'w-full bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition-colors font-semibold';
+            document.getElementById('cancelBtn').classList.remove('hidden');
+            
+            document.getElementById('formTitle').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Annuler la modification - MODIFIÉ
+        function annulerModification() {
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = '';
+            clearErrors();
+            
+            document.getElementById('passwordField').style.display = 'block';
+            document.getElementById('password').required = true;
+            document.getElementById('password').placeholder = 'Minimum 6 caractères';
+            
+            // Cacher le hint
+            document.getElementById('passwordHint').classList.add('hidden');
+            
+            isEditing = false;
+            editingUserId = null;
+            
+            document.getElementById('formTitleText').textContent = 'Ajouter un Utilisateur';
+            document.getElementById('formIcon').className = 'fas fa-user-plus';
+            document.getElementById('submitText').textContent = 'Ajouter l\'Utilisateur';
+            document.getElementById('submitIcon').className = 'fas fa-plus mr-2';
+            document.getElementById('submitBtn').className = 'w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold';
+            document.getElementById('cancelBtn').classList.add('hidden');
+        }
+
+        // Exporter les utilisateurs
+        function exporterUtilisateurs() {
+            showMessage('Export en cours...', 'success');
+        }
+
+        // Validation du formulaire - MODIFIÉ
+        function validateForm(form) {
+            let isValid = true;
+            const inputs = form.querySelectorAll('input[required], select[required]');
+            
+            clearErrors();
+            
+            inputs.forEach(input => {
+                // Pour le mot de passe en mode édition, ne pas valider s'il est vide
+                if (input.id === 'password' && isEditing && !input.value.trim()) {
+                    return; // Ignorer la validation du mot de passe vide en mode édition
+                }
+                
+                if (!input.value.trim()) {
+                    showFieldError(input, 'Ce champ est requis');
+                    isValid = false;
+                }
+            });
+            
+            // Validation spéciale pour le mot de passe
+            const password = document.getElementById('password').value;
+            if (password && password.length < 6) {
+                showFieldError(document.getElementById('password'), 'Le mot de passe doit contenir au moins 6 caractères');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Afficher une erreur de champ
+        function showFieldError(input, message) {
+            input.classList.add('border-red-500');
+            const errorEl = input.parentNode.querySelector('.error-message');
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        // Effacer les erreurs
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.add('hidden');
+                el.textContent = '';
+            });
+            document.querySelectorAll('input, select').forEach(input => {
+                input.classList.remove('border-red-500');
+            });
+        }
+
+        // Gestionnaire d'événements pour le formulaire
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm(this)) {
+                showMessage('Veuillez corriger les erreurs du formulaire !', 'error');
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const data = {
+                first_name: formData.get('firstName'),
+                last_name: formData.get('lastName'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                role: formData.get('role'),
+                is_active: document.getElementById('isActive').checked
+            };
+            
+            if (isEditing) {
+                modifierUtilisateurAPI(data, editingUserId);
+            } else {
+                ajouterUtilisateur(data);
+            }
+        });
+
+        // Gestionnaire pour la recherche
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterUsers();
+            }, 300);
+        });
+
+        // Gestionnaire pour le filtre de rôle
+        document.getElementById('roleFilter').addEventListener('change', function() {
+            filterUsers();
+        });
+
+        // Fonction de filtrage
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            const userCards = document.querySelectorAll('[data-user-id]');
+            
+            userCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const userRole = card.getAttribute('data-user-role');
+                
+                const matchesSearch = !searchTerm || text.includes(searchTerm);
+                const matchesRole = !roleFilter || userRole === roleFilter;
+                
+                if (matchesSearch && matchesRole) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

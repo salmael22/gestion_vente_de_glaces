@@ -1,0 +1,199 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login / Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="relative min-h-screen flex items-center justify-center font-sans" style="background: linear-gradient(135deg, #1e3a8a 0%, #93c5fd 50%, #e0f2fe 100%);">
+
+  <!-- Image de fond semi-transparente -->
+  <div class="absolute inset-0 bg-cover bg-center opacity-20 -z-10" style="background-image: url('/static/image/l.jpeg')"></div>
+
+  <div class="flex w-4/5 max-w-6xl shadow-lg rounded-lg overflow-hidden bg-white">
+
+    <!-- Partie gauche -->
+    <div class="w-1/2 bg-blue-600 bg-cover bg-center p-16 flex flex-col justify-center text-white" style="background-image:url('/static/image/onp.jpeg')">
+      <h1 class="text-5xl font-extrabold mb-6 leading-tight drop-shadow-lg">Welcome<br>Back</h1>
+      <p class="text-blue-200 mb-8 text-lg">Connectez-vous pour continuer.</p>
+      <div class="flex space-x-6 text-2xl">
+        <a href="#" aria-label="Facebook" class="hover:text-blue-300 transition"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="Twitter" class="hover:text-blue-300 transition"><i class="fab fa-twitter"></i></a>
+        <a href="#" aria-label="Instagram" class="hover:text-blue-300 transition"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="YouTube" class="hover:text-blue-300 transition"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+
+    <!-- Partie droite -->
+    <div class="w-1/2 p-12 flex flex-col justify-center">
+
+      <!-- Messages -->
+      <div id="message-container" class="hidden mb-4 p-3 rounded"></div>
+
+      <!-- Login form -->
+      <div id="loginForm">
+        <h2 class="text-3xl font-bold mb-8 text-blue-700">authentification</h2>
+        <form id="loginFormElement">
+          {% csrf_token %}
+          <label for="">Identifiant</label>
+          <input type="text" id="login-email" name="email" placeholder="identifiant" class="w-full p-3 mb-6 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <label for="">Mot de passe</label>
+          <input type="password" id="login-password" name="password" placeholder="mot de passe" class="w-full p-3 mb-4 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <div class="flex justify-between items-center mb-6 text-sm text-gray-600">
+            <label class="flex items-center gap-2">
+       <input type="checkbox" id="remember-me" name="remember_me" class="accent-blue-500" /> Se souvenir de moi
+
+            </label>
+            
+          </div>
+          <button type="submit" class="bg-blue-600 text-white w-full py-3 rounded font-semibold hover:bg-blue-700 transition mb-5">Sign in now</button>
+        </form>
+       
+      <!-- Register form -->
+      <div id="registerForm" class="hidden">
+        <h2 class="text-3xl font-bold mb-8 text-blue-700">Create account</h2>
+        <form id="registerFormElement">
+          {% csrf_token %}
+          <input type="text" id="first-name" name="first_name" placeholder="First Name" class="w-full p-3 mb-4 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <input type="text" id="last-name" name="last_name" placeholder="Last Name" class="w-full p-3 mb-4 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <input type="email" id="register-email" name="email" placeholder="Email" class="w-full p-3 mb-4 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <input type="password" id="password" name="password" placeholder="Password" class="w-full p-3 mb-4 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <input type="password" id="confirm-password" name="confirm_password" placeholder="Confirm Password" class="w-full p-3 mb-6 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          <button type="submit" class="bg-blue-600 text-white w-full py-3 rounded font-semibold hover:bg-blue-700 transition mb-5">Create Account</button>
+        </form>
+        <p class="text-center text-gray-700">Already have an account? <a href="#" class="text-blue-600 font-semibold hover:underline" onclick="showLogin()">Sign in</a></p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Fonctions pour basculer entre les formulaires
+    function showRegister() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+      hideMessage();
+    }
+
+    function showLogin() {
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      hideMessage();
+    }
+
+    // Fonction pour afficher les messages
+    function showMessage(message, isSuccess = false) {
+      const container = document.getElementById('message-container');
+      container.className = `mb-4 p-3 rounded ${isSuccess ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'}`;
+      container.textContent = message;
+      container.classList.remove('hidden');
+    }
+
+    function hideMessage() {
+      document.getElementById('message-container').classList.add('hidden');
+    }
+
+    // Fonction pour obtenir le token CSRF
+    function getCSRFToken() {
+      return document.querySelector('[name=csrfmiddlewaretoken]').value;
+    }
+
+    // Gestion du formulaire d'inscription - CORRIGÉ
+    document.getElementById('registerFormElement').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      console.log('Formulaire d\'inscription soumis'); // Debug
+      
+      const formData = new FormData(this);
+      const data = {
+        first_name: formData.get('first_name'),
+        last_name: formData.get('last_name'),
+        email: formData.get('email'),
+        password: formData.get('password'),
+        confirm_password: formData.get('confirm_password') // CORRIGÉ: était confirm_password au lieu de confirm_password
+      };
+
+      console.log('Données à envoyer:', data); // Debug
+
+      try {
+        showMessage('Création du compte en cours...', true);
+        
+        const response = await fetch('/register/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+          },
+          body: JSON.stringify(data)
+        });
+
+        console.log('Réponse reçue:', response.status); // Debug
+        
+        const result = await response.json();
+        console.log('Résultat:', result); // Debug
+
+        if (result.success) {
+          showMessage(result.message, true);
+          this.reset(); // Réinitialiser le formulaire
+          setTimeout(() => {
+            showLogin(); // Basculer vers le formulaire de connexion
+          }, 2000);
+        } else {
+          showMessage(result.message, false);
+        }
+      } catch (error) {
+        console.error('Erreur:', error); // Debug
+        showMessage('Erreur de connexion au serveur', false);
+      }
+    });
+
+    // Gestion du formulaire de connexion - CORRIGÉ
+    document.getElementById('loginFormElement').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      console.log('Formulaire de connexion soumis'); // Debug
+      
+      const formData = new FormData(this);
+      const data = {
+        email: formData.get('email'),
+        password: formData.get('password'),
+        remember_me: formData.get('remember_me') === 'on'
+      };
+
+      console.log('Données de connexion:', data); // Debug
+
+      try {
+        showMessage('Connexion en cours...', true);
+        
+        const response = await fetch('/login-user/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        console.log('Résultat connexion:', result); // Debug
+
+        if (result.success) {
+          showMessage(result.message, true);
+          setTimeout(() => {
+            window.location.href = result.redirect_url || '/dashboard/';
+          }, 1500);
+        } else {
+          showMessage(result.message, false);
+        }
+      } catch (error) {
+        console.error('Erreur connexion:', error); // Debug
+        showMessage('Erreur de connexion au serveur', false);
+      }
+    });
+</script>
+</body>
+</html>
+

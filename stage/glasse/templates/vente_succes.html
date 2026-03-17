@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Ticket de Vente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary-blue: #007bff;
+            --dark-blue: #0056b3;
+            --success-green: #28a745;
+            --dark-success-green: #218838;
+            --text-color-dark: #343a40;
+            --text-color-light: #6c757d;
+            --background-light: #f8f9fa;
+            --container-bg: #fff;
+            --border-light: #e9ecef;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #bdd7df;
+            margin: 0; padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color-dark);
+            box-sizing: border-box;
+            flex-direction: column;
+        }
+        .page-wrapper {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .ticket-container {
+            background: var(--container-bg);
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-width: 520px;
+            width: 100%;
+            border: 1px solid var(--border-light);
+            text-align: left;
+            overflow: visible !important;
+            position: relative;
+        }
+        .ticket-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 15px;
+        }
+        .ticket-header h1 {
+            font-family: 'Roboto', sans-serif;
+            color: var(--primary-blue);
+            font-weight: 700;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+        .ticket-header p {
+            color: var(--text-color-light);
+            margin: 5px 0 0 0;
+        }
+        .ticket-details p {
+            margin: 10px 0;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+        .ticket-details p strong {
+            color: var(--text-color-dark);
+        }
+        .ticket-details p span {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        .ticket-details p:last-child span {
+            color: var(--success-green);
+            font-size: 1.25rem;
+        }
+        .quantity-display {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+        }
+        .quantity-kg {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--success-green);
+        }
+        .quantity-g {
+            font-size: 0.9rem;
+            color: var(--text-color-light);
+            font-weight: 400;
+        }
+        .thank-you-message {
+            margin-top: 25px;
+            background-color: var(--background-light);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            font-weight: 500;
+            color: var(--text-color-dark);
+            text-align: center;
+        }
+        .thank-you-message strong {
+            color: var(--dark-blue);
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            max-width: 900px;
+            margin-top: 20px;
+        }
+        .btn-return, .btn-download-pdf, .btn-nouvelle-vente {
+            flex: 0 0 auto;
+            min-width: 160px;
+            padding: 12px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .btn-return {
+            background-color: var(--text-color-light);
+        }
+        .btn-return:hover {
+            background-color: #5a6268;
+        }
+        .btn-download-pdf {
+            background-color: var(--primary-blue);
+        }
+        .btn-download-pdf:hover {
+            background-color: var(--dark-blue);
+        }
+        .btn-nouvelle-vente {
+            background-color: var(--success-green);
+        }
+        .btn-nouvelle-vente:hover {
+            background-color: var(--dark-success-green);
+        }
+        @media print {
+            .btn-group, .thank-you-message {
+                display: none !important;
+            }
+            body {
+                background: none !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            .page-wrapper {
+                max-width: 520px !important;
+                margin: 0 auto !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            .ticket-container {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 20px !important;
+                border: 1px solid #ccc !important;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="ticket-container" id="ticketContent">
+            <div class="ticket-header">
+                <h1><i class="fas fa-receipt"></i> Ticket de Vente</h1>
+                <p>Merci pour votre achat !</p>
+                <p>Détails de la transaction</p>
+            </div>
+            <div class="ticket-details">
+                <p><strong>Numéro du bon :</strong> <span>{{ code_bon }}</span></p>
+                <p><strong>Demandeur :</strong> <span>{{ nom_complet }}</span></p>
+                <p><strong>Téléphone :</strong> <span>{{ telephone }}</span></p>
+                <p><strong>CIN :</strong> <span>{{ cin }}</span></p>
+                <p><strong>Date de la vente :</strong> <span>{{ date_vente }}</span></p>
+                <p>
+                    <strong>Quantité achetée :</strong> 
+                    <span class="quantity-display" data-grams="{{ quantite }}">
+                        <span class="quantity-kg">Calcul en cours...</span>
+                        <span class="quantity-g">({{ quantite }}g)</span>
+                    </span>
+                </p>
+                <p><strong>Prix total payé :</strong> <span>{{ prix_total }} DHS</span></p>
+            </div>
+            <div class="thank-you-message">
+                Votre transaction a été enregistrée avec succès.<br/>
+                Nous apprécions votre fidélité, <strong>{{ nom_complet|default:'cher client' }}</strong> !
+            </div>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'dashboard' %}" class="btn-return"><i class="fas fa-tachometer-alt"></i> Retour</a>
+            <a href="{% url 'creer_vente' %}" class="btn-nouvelle-vente"><i class="fas fa-plus-circle"></i> Vente</a>
+            <button id="downloadPdfBtn" class="btn-download-pdf"><i class="fas fa-file-pdf"></i> PDF</button>
+        </div>
+    </div>
+
+    <script>
+        // Fonction pour convertir grammes en kilogrammes
+        function convertGramsToKg(grams) {
+            const kg = (parseFloat(grams) / 1000).toFixed(3);
+            return kg;
+        }
+
+        // Fonction pour mettre à jour l'affichage des quantités
+        function updateQuantityDisplay() {
+            const quantityDisplay = document.querySelector('.quantity-display');
+            const grams = parseFloat(quantityDisplay.getAttribute('data-grams')) || 0;
+            
+            const kg = convertGramsToKg(grams);
+            
+            const kgElement = quantityDisplay.querySelector('.quantity-kg');
+            kgElement.textContent = `${kg} kg`;
+        }
+
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateQuantityDisplay();
+        });
+
+        // Fonction PDF
+        document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+            const ticketContent = document.getElementById('ticketContent');
+            const codeBonRaw = "{{ code_bon|default:'inconnu' }}";
+            const safeCodeBon = codeBonRaw.replace(/\s+/g, '_').replace(/[^\w\-]/g, '') || 'inconnu';
+            const opt = {
+                margin: 10,
+                filename: `ticket_vente_${safeCodeBon}.pdf`,
+                image: { type: 'jpeg', quality: 1.0 },
+                html2canvas: { scale: 3, letterRendering: true, dpi: 300 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(ticketContent).save();
+        });
+    </script>
+</body>
+</html>

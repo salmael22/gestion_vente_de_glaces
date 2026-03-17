@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmer l'annulation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Confirmer l'annulation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Attention :</strong> Cette action est irréversible !
+                        </div>
+                        
+                        <p>Êtes-vous sûr de vouloir annuler cette vente ?</p>
+                        
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title">Détails de la vente :</h6>
+                                <ul class="list-unstyled mb-0">
+                                    <li><strong>ID :</strong> #{{ vente.pk }}</li>
+                                    <li><strong>Client :</strong> {{ vente.demandeur.nom }} {{ vente.demandeur.prenom }}</li>
+                                    <li><strong>CIN :</strong> {{ vente.demandeur.cin }}</li>
+                                    <li><strong>Quantité :</strong> {{ vente.quantite_grammes|floatformat:2 }}g</li>
+                                    <li><strong>Montant :</strong> {{ vente.prix_total_paye|floatformat:2 }} DHS</li>
+                                    <li><strong>Date :</strong> {{ vente.date_vente|date:"d/m/Y H:i" }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'dashboard_ventes' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Retour
+                            </a>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-ban me-1"></i>Oui, annuler la vente
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

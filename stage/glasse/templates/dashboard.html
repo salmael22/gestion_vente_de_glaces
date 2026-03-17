@@ -1,0 +1,299 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard - Gestion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#64748b',
+                        accent: '#f59e0b',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        .card-hover {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .menu-item {
+            transition: all 0.3s ease;
+        }
+        .menu-item:hover {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-white shadow-xl z-50 sidebar-transition overflow-y-auto">
+    <div class="p-6 border-b border-gray-200">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-cog text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-gray-800">Dashboard</h1>
+                <p class="text-sm text-gray-500">Panneau de gestion</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                <span class="text-white font-semibold text-lg">{{ user.first_name.0 }}{{ user.last_name.0 }}</span>
+            </div>
+            <div>
+                <p class="font-semibold text-gray-800">{{ user.first_name }} {{ user.last_name }}</p>
+                <p class="text-sm text-gray-600">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+    <nav class="mt-6 flex-1">
+        {% if user.role == 'admin' %}
+            <a href="#" onclick="showSection('dashboard')" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group mb-4">
+                <i class="fas fa-home w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Dashboard</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <div class="px-4">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">GESTION</p>
+            </div>
+            <a href="{% url 'parametrage' %}" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-cogs w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Paramétrage</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <a href="{% url 'gestion_utilisateurs' %}" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-users w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Gestion des Utilisateurs</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <a href="{% url 'gestion_demandeurs' %}" onclick="showSection('data')" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-database w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Gestion des demandeurs</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <a href="{% url 'creer_vente' %}" onclick="showSection('reports')" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-chart-bar w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Gestion de vente</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <a href="{% url 'dashboard_ventes' %}" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-chart-line w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Nos Ventes</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+
+        {% elif user.role == 'caissier' or user.role == 'agent' %}
+            <div class="px-4">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">GESTION</p>
+            </div>
+            <a href="{% url 'gestion_demandeurs' %}" onclick="showSection('data')" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-database w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Gestion des demandeurs</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <a href="{% url 'creer_vente' %}" onclick="showSection('reports')" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-chart-bar w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Gestion de vente</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+            <a href="{% url 'dashboard_ventes' %}" class="menu-item flex items-center px-6 py-3 text-gray-700 hover:text-white group">
+                <i class="fas fa-chart-line w-5 h-5 mr-3 group-hover:text-white"></i>
+                <span class="font-medium">Nos Ventes</span>
+                <i class="fas fa-chevron-right ml-auto opacity-0 group-hover:opacity-100"></i>
+            </a>
+        {% endif %}
+        <div class="px-4 mt-8">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">AUTRES</p>
+        </div>
+        <a href="/logout/" class="menu-item flex items-center px-6 py-3 text-red-600 hover:text-white hover:bg-red-500 group mb-6">
+            <i class="fas fa-sign-out-alt w-5 h-5 mr-3 group-hover:text-white"></i>
+            <span class="font-medium">Déconnexion</span>
+        </a>
+    </nav>
+</div>
+
+<div class="ml-64 min-h-screen">
+    <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <button id="sidebarToggle" class="lg:hidden text-gray-600 hover:text-gray-900">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div>
+                    <h2 id="pageTitle" class="text-2xl font-bold text-gray-800">Tableau de Bord</h2>
+                    <p id="pageSubtitle" class="text-sm text-gray-600">Bienvenue dans votre espace de gestion</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <button class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                    </button>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-medium text-gray-800">{{ user.first_name }} {{ user.last_name }}</p>
+                    <p class="text-xs text-gray-600">{{ user.role }}</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-6">
+        <div id="dashboard-section" class="section-content">
+            <div class="bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-800 rounded-2xl p-8 mb-8 text-white">
+                <div class="text-center">
+                    <div class="mb-6">
+                        <i class="fas fa-snowflake text-6xl text-white/80 mb-4"></i>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-4">Bienvenue chez ONP - Vente de Glace</h1>
+                    <p class="text-xl text-blue-100 mb-6">{{ user.first_name }} {{ user.last_name }}</p>
+                    <p class="text-lg text-blue-200 max-w-2xl mx-auto">
+                        Gérez efficacement vos ventes de glace pour la congélation des poissons. Votre plateforme de gestion des stocks, quantités et commandes de glace.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-industry text-2xl text-blue-600 mr-3"></i>
+                            <h3 class="text-xl font-semibold text-gray-800">ONP - Entreprise de Glace</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center p-4 bg-blue-50 rounded-lg">
+                                <i class="fas fa-snowflake text-blue-600 text-xl mr-4"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Production de Glace</h4>
+                                    <p class="text-sm text-gray-600">Gestion de la production et des stocks de glace</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-4 bg-cyan-50 rounded-lg">
+                                <i class="fas fa-fish text-cyan-600 text-xl mr-4"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Congélation Poissons</h4>
+                                    <p class="text-sm text-gray-600">Glace spécialisée pour la conservation des poissons</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-4 bg-green-50 rounded-lg">
+                                <i class="fas fa-shopping-cart text-green-600 text-xl mr-4"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Gestion des Ventes</h4>
+                                    <p class="text-sm text-gray-600">Suivi des commandes et quantités vendues</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-4 bg-purple-50 rounded-lg">
+                                <i class="fas fa-warehouse text-purple-600 text-xl mr-4"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Stock & Quantités</h4>
+                                    <p class="text-sm text-gray-600">Gestion des quantités disponibles et réservées</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Vos Informations</h3>
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <span class="text-white font-bold text-2xl">{{ user.first_name.0 }}{{ user.last_name.0 }}</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-800">{{ user.first_name }} {{ user.last_name }}</h4>
+                        <p class="text-sm text-gray-600">{{ user.email }}</p>
+                        <span class="inline-block mt-2 px-3 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                            <i class="fas fa-check-circle mr-1"></i>Compte Actif
+                        </span>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Membre depuis:</span>
+                            <span class="font-medium">{{ user.date_joined|date:"M Y" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Dernière connexion:</span>
+                            <span class="font-medium">{{ user.last_login|date:"d/m/Y"|default:"Aujourd'hui" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Statut:</span>
+                            <span class="font-medium text-green-600">{{ user.role }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function showSection(sectionName) {
+        const sections = document.querySelectorAll('.section-content');
+        sections.forEach(section => section.classList.add('hidden'));
+        const targetSection = document.getElementById(sectionName + '-section');
+        if (targetSection) targetSection.classList.remove('hidden');
+        const titles = {
+            'dashboard': { title: 'Tableau de Bord', subtitle: 'Vue d\'ensemble de votre espace de gestion' },
+            'users': { title: 'Gestion des Utilisateurs', subtitle: 'Gérer les comptes utilisateurs' },
+            'data': { title: 'Gestion des Données', subtitle: 'Administrer les demandeurs' },
+            'settings': { title: 'Paramétrage', subtitle: 'Configurer votre système' },
+            'reports': { title: 'Rapports', subtitle: 'Suivi des ventes et statistiques' },
+            // Add title for "Nos Ventes" if it will display content in the main area
+            'sales': { title: 'Nos Ventes', subtitle: 'Consulter l\'historique et les statistiques de ventes' },
+        };
+        const info = titles[sectionName] || titles['dashboard'];
+        document.getElementById('pageTitle').textContent = info.title;
+        document.getElementById('pageSubtitle').textContent = info.subtitle;
+    }
+
+    document.getElementById('sidebarToggle').addEventListener('click', function () {
+        document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    });
+
+    function handleResize() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.querySelector('.ml-64');
+        if (window.innerWidth < 1024) {
+            sidebar.classList.add('-translate-x-full');
+            mainContent.classList.remove('ml-64');
+            mainContent.classList.add('ml-0');
+        } else {
+            sidebar.classList.remove('-translate-x-full');
+            mainContent.classList.add('ml-64');
+            mainContent.classList.remove('ml-0');
+        }
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // Set initial section visibility (e.g., show dashboard by default)
+    document.addEventListener('DOMContentLoaded', () => {
+        showSection('dashboard');
+    });
+</script>
+
+</body>
+</html>

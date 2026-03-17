@@ -1,0 +1,394 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nouvelle Vente de Glace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to bottom right, #f9fafb, #ffffff, #e0f2fe); /* bg-gradient-to-br from-gray-50 via-white to-blue-50 */
+            min-height: 100vh;
+            padding: 2rem;
+            color: #374151; /* text-gray-800 */
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; /* Gray-400 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0; /* Gray-500 */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* Toast Specific Styles */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none; /* Hidden by default */
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+            transform: translateX(100%);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .toast.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .toast.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-notification" class="toast">
+        <i id="toast-icon" class="mr-2"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-8 text-center md:text-left">
+            <a href="/dashboard/" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200">
+                <i class="fas fa-arrow-left mr-3"></i>
+                Retour au Tableau de Bord
+            </a>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8 items-stretch">
+            <div class="w-full lg:w-1/3 bg-white p-8 rounded-xl shadow-lg border border-gray-100 animate-fade-in">
+                <h2 class="text-2xl font-semibold text-blue-700 mb-6 flex items-center border-b pb-4 border-gray-200">
+                    <i class="fas fa-info-circle mr-3 text-blue-500"></i>Détails du Demandeur
+                </h2>
+                <div id="demandeur-info-container" class="p-5 rounded-lg mb-6 shadow-sm transition-all duration-300 min-h-[120px] flex items-center justify-center" style="display:none;">
+                    <div id="loading-spinner" class="text-blue-500" style="display:none;">
+                        <i class="fas fa-spinner fa-spin text-2xl mr-3"></i>
+                        <span class="text-lg">Chargement...</span>
+                    </div>
+                    <div id="details-demandeur" style="display:none;">
+                        <p class="mb-2 text-base"><strong class="text-gray-900 flex items-center"><i class="fas fa-user mr-3 opacity-70"></i>Nom Complet :</strong> <span id="demandeur-nom-complet" class="font-medium"></span></p>
+                        <p class="mb-2 text-base"><strong class="text-gray-900 flex items-center"><i class="fas fa-phone mr-3 opacity-70"></i>Téléphone :</strong> <span id="demandeur-tel" class="font-medium"></span></p>
+                        <p class="text-base"><strong class="text-gray-900 flex items-center"><i class="fas fa-id-card-alt mr-3 opacity-70"></i>CIN :</strong> <span id="demandeur-cin" class="font-medium"></span></p>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl font-semibold text-blue-700 mb-6 flex items-center mt-8 border-b pb-4 border-gray-200">
+                    <i class="fas fa-clipboard-check mr-3 text-blue-500"></i>Instructions
+                </h2>
+                <div class="bg-blue-50 border border-blue-200 text-blue-700 p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 flex items-center"><i class="fas fa-check mr-3 text-blue-600"></i>Vérifiez la sélection du **demandeur**.</p>
+                    <p class="mb-3 flex items-center"><i class="fas fa-calculator mr-3 text-blue-600"></i>Assurez-vous de la justesse du **prix par gramme**.</p>
+                    <p class="flex items-center"><i class="fas fa-exclamation-triangle mr-3 text-orange-600"></i>La **quantité** est calculée automatiquement; toute erreur de saisie affectera le résultat.</p>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-2/3 bg-white p-10 rounded-xl shadow-2xl border border-blue-100 animate-fade-in">
+                <h2 class="text-3xl font-bold text-blue-800 mb-8 text-center flex items-center justify-center border-b pb-5 border-gray-200">
+                    <i class="fas fa-cash-register mr-4 text-blue-600"></i>Enregistrer une Nouvelle Vente
+                </h2>
+                <form method="post" class="space-y-6" id="sale-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                            <strong class="font-semibold">Erreur :</strong>
+                            <span class="block sm:inline ml-2">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</span>
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <label class="block text-base font-medium text-gray-700 mb-2">
+                            <i class="fas fa-file-invoice mr-2 text-gray-500"></i>Numéro du Bon :
+                        </label>
+                        <input type="text" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-700 text-lg font-mono shadow-sm" value="{{ code_entite_actuel }}" />
+                    </div>
+
+                    <div>
+                        <label for="{{ form.demandeur_recherche.id_for_label }}" class="block text-base font-medium text-gray-700 mb-2">
+                            <i class="fas fa-user-tag mr-2 text-gray-500"></i>Demandeur :
+                        </label>
+                        {{ form.demandeur_recherche }}
+                        {% if form.demandeur_recherche.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.demandeur_recherche.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-base font-medium text-gray-700 mb-2">
+                            <i class="fas fa-coins mr-2 text-gray-500"></i>Prix par gramme (DHS) :
+                        </label>
+                        <input type="text" readonly id="prix-par-gramme" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-700 text-lg font-mono shadow-sm" value="{{ prix_actuel_par_gramme|floatformat:2 }}" />
+                    </div>
+
+                    <div>
+                        <label for="id_prix_total_paye" class="block text-base font-medium text-gray-700 mb-2">
+                            <i class="fas fa-money-bill-wave mr-2 text-gray-500"></i>Prix total donné par le client :
+                        </label>
+                        <input type="text" id="id_prix_total_paye" name="{{ form.prix_total_paye.name }}"
+                               class="w-full p-3 border border-gray-300 rounded-lg shadow-sm text-lg font-mono focus:ring-blue-500 focus:border-blue-500"
+                               value="{{ form.prix_total_paye.value|default_if_none:'' }}"
+                               placeholder="Ex: 150.00" />
+                        <p id="prix-total-error" class="text-red-500 text-sm mt-1" style="display: none;"></p>
+                        {% if form.prix_total_paye.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.prix_total_paye.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-base font-medium text-gray-700 mb-2">
+                            <i class="fas fa-balance-scale-right mr-2 text-gray-500"></i>Quantité de glace (kilogrammes) : {# CHANGED LABEL HERE #}
+                        </label>
+                        <input type="text" id="quantite_calculee" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-700 text-lg font-mono shadow-sm" value="0.00" />
+                    </div>
+
+                    <div class="flex justify-between items-center mt-8 space-x-4">
+                        <button type="button" id="clear-form-button" class="w-1/2 py-3 bg-gray-300 text-gray-800 text-xl font-semibold rounded-lg shadow-md hover:bg-gray-400 transition-colors duration-200 flex items-center justify-center">
+                            <i class="fas fa-eraser mr-3"></i>Effacer le formulaire
+                        </button>
+                        <button type="submit" class="w-1/2 py-3 bg-blue-600 text-white text-xl font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center">
+                            <i class="fas fa-check-circle mr-3"></i>Valider la Vente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const demandeurSelect = document.getElementById('id_demandeur_recherche');
+            const demandeurInfoContainer = document.getElementById('demandeur-info-container');
+            const detailsDiv = document.getElementById('details-demandeur');
+            const loadingSpinner = document.getElementById('loading-spinner');
+
+            const nomSpan = document.getElementById('demandeur-nom-complet');
+            const telSpan = document.getElementById('demandeur-tel');
+            const cinSpan = document.getElementById('demandeur-cin');
+
+            const prixTotalInput = document.getElementById('id_prix_total_paye');
+            const prixParGrammeInput = document.getElementById('prix-par-gramme');
+            const quantiteInput = document.getElementById('quantite_calculee');
+            const prixTotalError = document.getElementById('prix-total-error');
+
+            const toastNotification = document.getElementById('toast-notification');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastMessage = document.getElementById('toast-message');
+
+            const clearFormButton = document.getElementById('clear-form-button');
+            const saleForm = document.getElementById('sale-form');
+
+            // --- Toast Notification Logic ---
+            function showToast(message, type = 'success') {
+                toastMessage.textContent = message;
+                toastNotification.classList.remove('success', 'error');
+                toastIcon.classList.remove('fa-check-circle', 'fa-times-circle');
+
+                if (type === 'success') {
+                    toastNotification.classList.add('success');
+                    toastIcon.classList.add('fas', 'fa-check-circle');
+                } else {
+                    toastNotification.classList.add('error');
+                    toastIcon.classList.add('fas', 'fa-times-circle');
+                }
+                toastNotification.style.display = 'flex';
+                void toastNotification.offsetWidth; // Force reflow
+                toastNotification.classList.add('show');
+
+                setTimeout(() => {
+                    toastNotification.classList.remove('show');
+                    setTimeout(() => { toastNotification.style.display = 'none'; }, 300);
+                }, 4000);
+            }
+
+            // --- Apply Tailwind classes to Django form fields for consistent styling ---
+            const applyTailwindStyles = () => {
+                const demandeurSearchField = document.getElementById('id_demandeur_recherche');
+                if (demandeurSearchField) {
+                    demandeurSearchField.classList.add('w-full', 'p-3', 'border', 'border-gray-300', 'rounded-lg', 'focus:ring-blue-500', 'focus:border-blue-500', 'shadow-sm', 'text-base');
+                }
+            };
+            applyTailwindStyles();
+
+
+            // --- Demandeur Details Fetching & Loading State (MODIFIED) ---
+            function fetchDetails() {
+                const demandeurId = demandeurSelect.value;
+
+                // Always hide the entire container initially
+                demandeurInfoContainer.style.display = 'none';
+                loadingSpinner.style.display = 'none'; // Ensure spinner is hidden by default
+                detailsDiv.style.display = 'none';    // Ensure details are hidden
+
+                if (!demandeurId) {
+                    // If no demandeur is selected, ensure the container stays hidden.
+                    nomSpan.textContent = '';
+                    telSpan.textContent = '';
+                    cinSpan.textContent = '';
+                    return; // Exit the function, nothing to display.
+                }
+
+                // If a demandeur is selected, show the container and then the spinner
+                demandeurInfoContainer.style.display = 'flex'; // Make container visible
+                loadingSpinner.style.display = 'flex';         // Show spinner
+
+                fetch(`/details-demandeur/?demandeur_id=${demandeurId}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.error) {
+                            // If an error or demandeur not found, hide details and clear content
+                            detailsDiv.style.display = 'none';
+                            nomSpan.textContent = '';
+                            telSpan.textContent = '';
+                            cinSpan.textContent = '';
+                            showToast('Demandeur introuvable.', 'error');
+                        } else {
+                            // Display fetched data
+                            nomSpan.textContent = data.nom_complet || `${data.nom} ${data.prenom}`;
+                            telSpan.textContent = data.telephone || 'N/A';
+                            cinSpan.textContent = data.cin || 'N/A';
+                            detailsDiv.style.display = 'block'; // Show details
+                            // Add back styling for when details are displayed
+                            demandeurInfoContainer.classList.add('bg-gray-50', 'border', 'border-gray-200', 'text-gray-700');
+                        }
+                    }).catch(error => {
+                        console.error('Error fetching demandeur details:', error);
+                        detailsDiv.style.display = 'none';
+                        nomSpan.textContent = '';
+                        telSpan.textContent = '';
+                        cinSpan.textContent = '';
+                        showToast('Erreur lors du chargement des détails du demandeur.', 'error');
+                        demandeurInfoContainer.style.display = 'none'; // Hide container on error
+                    })
+                    .finally(() => {
+                        loadingSpinner.style.display = 'none'; // Hide spinner regardless of outcome
+                    });
+            }
+
+            // --- Quantity Calculation & Live Input Validation ---
+            function validateAndCalculeQuantite() {
+                const prixTotalStr = prixTotalInput.value.replace(',', '.');
+                const prixTotal = parseFloat(prixTotalStr);
+                const prixParGramme = parseFloat(prixParGrammeInput.value.replace(',', '.'));
+
+                // Reset validation classes
+                prixTotalInput.classList.remove('border-red-500', 'focus:border-red-500', 'border-green-500', 'focus:border-green-500');
+                prixTotalInput.classList.add('border-gray-300', 'focus:border-blue-500'); // Re-add default border
+
+                // Live Validation for Prix Total
+                if (prixTotalStr.trim() === '' || isNaN(prixTotal) || prixTotal < 0) {
+                    prixTotalInput.classList.remove('border-gray-300', 'focus:border-blue-500');
+                    prixTotalInput.classList.add('border-red-500', 'focus:border-red-500');
+                    prixTotalError.textContent = 'Veuillez entrer un montant total valide (nombre positif).';
+                    prixTotalError.style.display = 'block';
+                } else {
+                    prixTotalInput.classList.remove('border-red-500');
+                    prixTotalInput.classList.add('border-green-500', 'focus:border-green-500');
+                    prixTotalError.style.display = 'none';
+                }
+
+                if (!isNaN(prixTotal) && prixTotal >= 0 && !isNaN(prixParGramme) && prixParGramme > 0) {
+                    const quantiteEnGrammes = prixTotal / prixParGramme;
+                    const quantiteEnKg = quantiteEnGrammes / 1000; // Convert to kilograms
+                    quantiteInput.value = quantiteEnKg.toFixed(3); // Display with 3 decimal places for kg
+                } else {
+                    quantiteInput.value = '0.00';
+                }
+            }
+
+            // --- Clear Form Logic ---
+            function clearForm() {
+                saleForm.reset(); // Resets all form fields
+                demandeurSelect.value = ''; // Ensure select is also reset
+                
+                // Clear the content of the details div directly and hide its container
+                nomSpan.textContent = '';
+                telSpan.textContent = '';
+                cinSpan.textContent = '';
+                detailsDiv.style.display = 'none';
+                loadingSpinner.style.display = 'none';
+                demandeurInfoContainer.style.display = 'none'; // Hide the whole container
+                demandeurInfoContainer.classList.remove('bg-gray-50', 'border', 'border-gray-200', 'text-gray-700'); // Remove styles
+
+
+                validateAndCalculeQuantite(); // Reset quantity and validation state
+                showToast('Le formulaire a été effacé.', 'success');
+            }
+
+            // --- Event Listeners & Initial Calls ---
+            demandeurSelect.addEventListener('change', fetchDetails);
+            prixTotalInput.addEventListener('input', validateAndCalculeQuantite);
+            clearFormButton.addEventListener('click', clearForm);
+
+            // Client-side form submission prevention
+            saleForm.addEventListener('submit', function(event) {
+                validateAndCalculeQuantite(); // Final validation check
+                const prixTotalStr = prixTotalInput.value.replace(',', '.');
+                const prixTotal = parseFloat(prixTotalStr);
+
+                if (prixTotalStr.trim() === '' || isNaN(prixTotal) || prixTotal < 0) {
+                    event.preventDefault();
+                    showToast('Veuillez corriger les erreurs de saisie avant de valider.', 'error');
+                }
+                // If demandeur is not selected and it's a required field in Django,
+                // you might also want to add client-side validation here.
+                if (!demandeurSelect.value) {
+                    event.preventDefault();
+                    showToast('Veuillez sélectionner un demandeur.', 'error');
+                    demandeurSelect.focus(); // Direct user attention
+                }
+            });
+
+            // Initial calls
+            if (demandeurSelect.value) {
+                fetchDetails(); // Load details if a demandeur is pre-selected (e.g., on page reload with errors)
+            } else {
+                // Ensure the container is hidden and clean on initial load if no demandeur is selected
+                demandeurInfoContainer.style.display = 'none';
+                loadingSpinner.style.display = 'none';
+                detailsDiv.style.display = 'none';
+                demandeurInfoContainer.classList.remove('bg-gray-50', 'border', 'border-gray-200', 'text-gray-700'); // Remove styles
+            }
+            validateAndCalculeQuantite(); // Calculate initial quantity (should be 0.00)
+
+            // Example of showing a success toast after hypothetical Django form submission (redirect)
+            const djangoSuccessMessage = "{{ success_message|escapejs }}";
+            if (djangoSuccessMessage && djangoSuccessMessage !== "None") {
+                showToast(djangoSuccessMessage, 'success');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Demandeurs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-blue-600 flex items-center gap-3">
+                        <i class="fas fa-user-friends"></i>
+                        Gestion des Vendeurs & Acheteurs
+                    </h1>
+                    <p class="text-slate-600 mt-2">Administrez les vendeurs et acheteurs de votre plateforme</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="/dashboard/" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                        ⬅ Retour
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="grid lg:grid-cols-4 gap-6">
+            <!-- Formulaire -->
+            <div class="lg:col-span-1">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+                    <h2 id="formTitle" class="text-xl font-semibold text-blue-600 mb-6 flex items-center gap-2">
+                        <i id="formIcon" class="fas fa-user-plus"></i>
+                        <span id="formTitleText">Ajouter un Vendeur/Acheteur</span>
+                    </h2>
+                    
+                    <form id="demandeurForm" method="post" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" id="demandeurId" name="demandeurId" value="">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-barcode text-blue-500 mr-1"></i>Code
+                            </label>
+                            <input type="text" id="code" name="code"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: DEM001" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user text-green-500 mr-1"></i>Nom
+                            </label>
+                            <input type="text" id="nom" name="nom"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                   placeholder="Ex: Dupont" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user text-blue-500 mr-1"></i>Prénom
+                            </label>
+                            <input type="text" id="prenom" name="prenom"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: Jean" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-phone text-green-500 mr-1"></i>Téléphone
+                            </label>
+                            <input type="tel" id="telephone" name="telephone"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                   placeholder="Ex: 0123456789" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-id-card text-blue-500 mr-1"></i>CIN
+                            </label>
+                            <input type="text" id="cin" name="cin"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Ex: AB123456" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user-tag text-green-500 mr-1"></i>Type
+                            </label>
+                            <select id="type_demandeur" name="type_demandeur"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                <option value="">Sélectionner un type</option>
+                                <option value="vendeur">🏪 Vendeur</option>
+                                <option value="acheteur">🛒 Acheteur</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" id="is_active" name="is_active" checked class="rounded text-blue-600 focus:ring-blue-500">
+                            <label for="is_active" class="text-sm font-medium text-gray-700">
+                                <i class="fas fa-toggle-on text-blue-500 mr-1"></i>Compte actif
+                            </label>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-blue-600 to-green-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-green-700 transition-all font-semibold">
+                            <i id="submitIcon" class="fas fa-plus mr-2"></i>
+                            <span id="submitText">Ajouter le Vendeur/Acheteur</span>
+                        </button>
+
+                        <button type="button" id="cancelBtn" onclick="annulerModification()" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition-colors font-semibold mt-2 hidden">
+                            <i class="fas fa-times mr-2"></i>Annuler
+                        </button>
+                    </form>
+
+                    <!-- Statistiques -->
+                    <div class="mt-6 bg-gradient-to-r from-blue-500 to-green-500 rounded-xl p-4 text-white">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold">{{ total_demandeurs|default:0 }}</div>
+                                <div class="text-sm opacity-90">Total</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold">{{ active_demandeurs|default:0 }}</div>
+                                <div class="text-sm opacity-90">Actifs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des demandeurs -->
+            <div class="lg:col-span-3">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                        <h2 class="text-xl font-semibold text-blue-600">
+                            <i class="fas fa-list mr-2"></i>Liste des Demandeurs ({{ demandeurs.count }})
+                        </h2>
+                        
+                        <div class="flex gap-3 w-full md:w-auto">
+                            <div class="relative flex-1 md:w-80">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" id="searchInput" placeholder="Rechercher..."
+                                       class="w-full pl-10 pr-4 py-2 border-2 border-gray-200 rounded-full focus:border-blue-400 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty state -->
+                    {% if not demandeurs %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-user-friends text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-600 mb-2">Aucun demandeur trouvé</h3>
+                        <p class="text-gray-500">Utilisez le formulaire pour ajouter votre premier demandeur</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Conteneur des demandeurs -->
+                    <div id="demandeursContainer" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        {% for demandeur in demandeurs %}
+                        <div class="bg-white rounded-xl shadow-lg p-4 border-l-4 border-l-blue-500 hover:shadow-xl transition-shadow group demandeur-card"
+                             data-search="{{ demandeur.nom|lower }} {{ demandeur.prenom|lower }} {{ demandeur.code|lower }} {{ demandeur.cin|lower }}">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-green-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                        {{ demandeur.prenom.0 }}{{ demandeur.nom.0 }}
+                                    </div>
+                                    <div>
+                                        <span class="{% if demandeur.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %} px-2 py-1 rounded-full text-xs font-semibold">
+                                            {% if demandeur.is_active %}
+                                                <i class="fas fa-check-circle mr-1"></i>Actif
+                                            {% else %}
+                                                <i class="fas fa-times-circle mr-1"></i>Inactif
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="modifierDemandeur('{{ demandeur.id }}', '{{ demandeur.code }}', '{{ demandeur.nom }}', '{{ demandeur.prenom }}', '{{ demandeur.telephone }}', '{{ demandeur.cin }}', '{{ demandeur.type_demandeur }}', {{ demandeur.is_active|yesno:'true,false' }})"
+                                            class="text-blue-500 hover:text-blue-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <a href="/toggle/{{ demandeur.id }}/"
+                                       class="text-{% if demandeur.is_active %}orange{% else %}green{% endif %}-500 hover:text-{% if demandeur.is_active %}orange{% else %}green{% endif %}-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                       title="{% if demandeur.is_active %}Désactiver{% else %}Activer{% endif %}"
+                                       onclick="return confirm('Voulez-vous changer le statut de ce demandeur?')">
+                                        <i class="fas fa-{% if demandeur.is_active %}pause{% else %}play{% endif %}"></i>
+                                    </a>
+                                    <a href="/supprimer/{{ demandeur.id }}/"
+                                       class="text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                                       title="Supprimer"
+                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer {{ demandeur.nom_complet }}?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <h4 class="font-semibold text-blue-600 mb-2">{{ demandeur.nom_complet }}</h4>
+                            
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-barcode text-gray-400"></i>
+                                    <span class="font-mono">{{ demandeur.code }}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-phone text-gray-400"></i>
+                                    <span>{{ demandeur.telephone }}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-id-card text-gray-400"></i>
+                                    <span>{{ demandeur.cin }}</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    {% if demandeur.type_demandeur == 'vendeur' %}
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-store mr-1"></i>Vendeur
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-semibold">
+                                            <i class="fas fa-shopping-cart mr-1"></i>Acheteur
+                                        </span>
+                                    {% endif %}
+                                    <span class="text-xs text-gray-500 flex items-center gap-1">
+                                        <i class="fas fa-calendar"></i>
+                                        {{ demandeur.created_at|date:"d/m/Y" }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isEditing = false;
+        let editingDemandeurId = null;
+
+        // Préparer la modification d'un demandeur
+        function modifierDemandeur(id, code, nom, prenom, telephone, cin, type, isActive) {
+            document.getElementById('demandeurId').value = id;
+            document.getElementById('code').value = code;
+            document.getElementById('nom').value = nom;
+            document.getElementById('prenom').value = prenom;
+            document.getElementById('telephone').value = telephone;
+            document.getElementById('cin').value = cin;
+            document.getElementById('type_demandeur').value = type;
+            document.getElementById('is_active').checked = isActive;
+
+            isEditing = true;
+            editingDemandeurId = id;
+
+            // Changer l'action du formulaire pour la modification
+            const form = document.getElementById('demandeurForm');
+            form.action = `/modifier/${id}/`;
+
+            document.getElementById('formTitleText').textContent = 'Modifier le Vendeur/Acheteur';
+            document.getElementById('formIcon').className = 'fas fa-user-edit';
+            document.getElementById('submitText').textContent = 'Modifier le Vendeur/Acheteur';
+            document.getElementById('submitIcon').className = 'fas fa-save mr-2';
+            document.getElementById('submitBtn').className = 'w-full bg-gradient-to-r from-orange-600 to-red-600 text-white py-3 rounded-lg hover:from-orange-700 hover:to-red-700 transition-all font-semibold';
+            document.getElementById('cancelBtn').classList.remove('hidden');
+
+            document.getElementById('formTitle').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Annuler la modification
+        function annulerModification() {
+            document.getElementById('demandeurForm').reset();
+            document.getElementById('demandeurId').value = '';
+
+            isEditing = false;
+            editingDemandeurId = null;
+
+            // Remettre l'action du formulaire pour l'ajout
+            const form = document.getElementById('demandeurForm');
+            form.action = '';
+
+            document.getElementById('formTitleText').textContent = 'Ajouter un Vendeur/Acheteur';
+            document.getElementById('formIcon').className = 'fas fa-user-plus';
+            document.getElementById('submitText').textContent = 'Ajouter le Vendeur/Acheteur';
+            document.getElementById('submitIcon').className = 'fas fa-plus mr-2';
+            document.getElementById('submitBtn').className = 'w-full bg-gradient-to-r from-blue-600 to-green-600 text-white py-3 rounded-lg hover:from-blue-700 hover:to-green-700 transition-all font-semibold';
+            document.getElementById('cancelBtn').classList.add('hidden');
+        }
+
+        // Recherche en temps réel
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.demandeur-card');
+            
+            cards.forEach(card => {
+                const searchData = card.getAttribute('data-search');
+                if (searchData.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Afficher un message de succès si présent
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    setTimeout(function() {
+                        document.querySelector('.bg-green-100').style.display = 'none';
+                    }, 5000);
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </script>
+</body>
+</html>
